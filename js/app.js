@@ -37,17 +37,22 @@ P.ch=id=>{const c=CH[id],pv=DATA.ch[c.n-2],nx=DATA.ch[c.n];
  <div class="pn">${pv?`<a class="btn" href="#${pv.id}">← ${pv.t}</a>`:'<span></span>'}${nx?`<a class="btn pri" href="#${nx.id}">${nx.t} →</a>`:'<a class="btn pri" href="#walk">歩くコースへ →</a>'}</div>`};
 P.chInit=r=>{$$('[data-sec]',r).forEach(e=>FIG.section(e,+e.dataset.sec));$$('[data-val]',r).forEach(e=>FIG.valley(e,+e.dataset.val));FIG.speedInit(r)};
 
+/* 凡例。実地図は地質図を半透明で重ねるので、色もそれに合わせる */
+const lgc=(k,live)=>{const l=DATA.leg[k];return live?`rgb(${l.r.map(v=>Math.round((v+255)/2))})`:l.c};
+const lgs=(ks,live)=>`<div class="lg">${ks.map(k=>`<span><i style="background:${lgc(k,live)}"></i>${DATA.leg[k].n}</span>`).join('')}</div>`;
 const LC=['#0b7a4b','#1d3f9a','#b3122c'];
 P.walk=()=>`<div class="pg-h"><h1>歩く</h1><span class="sub">地質を見ながら歩く、${Object.keys(DATA.course).length}つのコース</span></div>
- <div class="wk"><div class="mp"><div class="mapbox">${MAP.svg({vb:[-500,-600,2060,2220],all:1,labels:[['新穂高',-371,395,'s'],['大正池',169,1223,'e'],['河童橋',381,934,'s'],['徳沢',991,716,'e'],['横尾',1092,290,'e']]})}</div>
-  <div class="lg">${DATA.lv.map((n,i)=>`<span><i style="background:${LC[i]}"></i>${n}</span>`).join('')}</div><p class="small" style="margin:4px 0 0">地図の丸い文字を押しても、コースが開きます。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
+ <div class="wk all"><div class="mp"><div class="mapbox">${MAP.svg({vb:[-500,-600,2060,2220],all:1,labels:[['新穂高',-371,395,'s'],['大正池',169,1223,'e'],['河童橋',381,934,'s'],['徳沢',991,716,'e'],['横尾',1092,290,'e']]})}</div>
+  <div class="lg">${DATA.lv.map((n,i)=>`<span><i style="background:${LC[i]}"></i>${n}</span>`).join('')}</div><p class="small" style="margin:4px 0 0">地図の丸い文字を押しても、コースが開きます。</p>
+  <section class="lgd" aria-label="地質の凡例"><h2>地質の凡例<span>地図の色と、岩の種類</span></h2>${DATA.legg.map((g,i)=>`<h3>${g}</h3><ul>${Object.entries(DATA.leg).filter(([k,l])=>l.g==i).map(([k,l])=>`<li><i style="background:${l.c}"></i><div><b>${l.n}</b><span>${l.d}</span></div></li>`).join('')}</ul>`).join('')}
+  <p class="small">種類と年代の区分は${md('((geo))')}、年代の数字は${md('((h15))')}などによります。ごく狭い範囲にだけ出る岩（それぞれ地図の0.2%未満）は省きました。山の影を重ねているので、同じ岩でも場所によって濃さが変わります。地図は${md('((geo)) ((gsi))')}を加工して作成。</p></section></div>
  <div class="ls">${DATA.lv.map((n,i)=>`<h2 class="h2" style="margin-top:${i?22:0}px">${n}</h2>${Object.entries(DATA.course).filter(([k,c])=>c.lv==i).map(([k,c])=>`<a class="card cs" href="#walk-${k}"><i style="background:${LC[i]}">${c.n}</i><div class="in"><span class="wh">${c.s}　見る場所 ${c.spots.length}か所</span><b>${c.t}</b><p>${c.d}</p><p style="margin-top:6px">${c.spots.map(s=>`<span class="tagc">${DATA.spot[s].n}</span>`).join(' ')}</p></div></a>`).join('')}`).join('')}</div></div>`;
 
 const spotCard=(id,i)=>{const s=DATA.spot[id],[la,lo]=s.ll,n=s.n;
- return `<article class="spot" id="sp-${id}" data-s="${id}"><button data-go="${id}"><i>${i+1}</i><span><b>${n}</b><span>${s.see}</span></span></button><div class="bd">
+ return `<article class="spot" id="sp-${id}" data-s="${id}"><button data-go="${id}"><i>${i+1}</i><span><b>${n}</b><span>${md(s.see)}</span></span></button><div class="bd">
  ${s.img?`<img src="img/${s.img}.jpg" alt="${esc(s.cap||DATA.ph[s.img][3])}" loading="lazy"><div class="small" style="margin-top:4px">${s.cap||DATA.ph[s.img][3]}${photoCredit(s.img)}</div>`:''}${s.fig?`<div style="margin-top:${s.img?12:0}px">${FIG[s.fig]()}</div>`:''}
- <dl><div><dt>立つ場所と見る方向</dt><dd>${s.st}</dd></div><div><dt>見分けるコツ</dt><dd>${s.tip}</dd></div><div><dt>なぜそうなったか</dt><dd>${md(s.why)}${s.deb?md(`{{${s.deb}}}`):''} ${s.src.split(',').map(x=>md(`((${x}))`)).join('')}</dd></div></dl>
- ${s.cau?`<div class="caut">${s.cau}</div>`:''}
+ <dl><div><dt>立つ場所と見る方向</dt><dd>${md(s.st)}</dd></div><div><dt>見分けるコツ</dt><dd>${md(s.tip)}</dd></div><div><dt>なぜそうなったか</dt><dd>${md(s.why)}${s.deb?md(`{{${s.deb}}}`):''} ${s.src.split(',').map(x=>md(`((${x}))`)).join('')}</dd></div></dl>
+ ${s.cau?`<div class="caut">${md(s.cau)}</div>`:''}
  <div class="lnk"><a class="btn" href="${LINK.geonavi(la,lo,n)}">地質図で見る ↗</a><button class="btn" data-menu aria-expanded="false">登山地図で見る ▾</button><a class="btn" href="#${s.ch}">物語：第${CH[s.ch].n}章</a>
  <div class="menu" hidden>${[['YAMAP',LINK.yamap],['ヤマタイム',LINK.yamatime],['ヤマレコ',LINK.yamareco],['地理院地図',LINK.gsi]].map(l=>`<a class="btn" href="${l[1](la,lo)}">${l[0]} ↗</a>`).join('')}</div></div>
  <p class="small" style="margin:10px 0 0">${s.h?`標高 約${s.h}m　`:''}${s.approx?'位置は、おおよそです。':`緯度${la.toFixed(4)} 経度${lo.toFixed(4)}`}</p></div></article>`};
@@ -57,8 +62,8 @@ P.course=k=>{const c=DATA.course[k];
  <div class="pre"><b>歩く前に</b><a class="btn" href="${c.yamap}">${c.yl||'YAMAPのモデルコース'} ↗</a>${c.lv&&(!c.gifu||k=='h')?`<a class="btn" href="${LINK.compass}">登山届（長野県） ↗</a>`:''}${c.gifu?`<a class="btn" href="${LINK.gifu}">登山届（岐阜県） ↗</a>`:''}<a class="btn" href="${LINK.jma}">焼岳の警戒レベル（気象庁） ↗</a><span class="small">石は採らず、歩道から観察してください。通行止めの情報は変わるため、載せていません。</span></div>
  <div class="wk"><div class="mp"><div class="mapbox" id="mb">${MAP.svg({vb:c.vb,route:k,pins:c.spots,labels:c.lb})}</div>
   <div class="maptools"><button class="btn" id="tl" aria-pressed="false">昔の湖を重ねる</button><button class="btn" id="tg" aria-pressed="false">岩の色を消す</button></div>
-  <div class="lg">${Object.values(DATA.rocks).map(r=>`<span><i style="background:${r.c}"></i>${r.n}</span>`).join('')}<span><i style="background:var(--r-dyke)"></i>あとから入り込んだ岩</span></div>
-  <p class="small" style="margin:6px 0 0">赤い線がコース、番号が見る場所、点線の丸はおおよその位置。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
+  ${lgs(c.g,LIVE)}
+  <p class="small" style="margin:6px 0 0">赤い線がコース、番号が見る場所、点線の丸はおおよその位置。${LIVE?'黒い線は断層。':''}この地図に出る岩だけを並べました。<a href="#walk">すべての凡例</a>。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
  <div class="ls">${c.spots.map(spotCard).join('')}
   <p class="small">「地質図で見る」で開く5万分の1地質図は、1990年と1991年の発行です。岩の場所を知るのに便利ですが、滝谷の岩などの年代は古い説のままです。年代はこのサイトの解説を見てください。</p></div></div>`};
 P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,ov,pick0;
@@ -94,8 +99,8 @@ P.model=()=>`<div class="pg-h"><h1>3Dの地質図</h1><span class="sub">山の�
  <p class="lead">同じ穂高でも、西と東で岩が違います。向きを切り替えて見くらべてください。山全体が東へ傾いたために、西側では地下の深い所の岩まで見えています。</p>
  <div class="views">${V.map((v,i)=>`<button class="btn ${i?'':'on'}" data-v="${i}">${v[1]}</button>`).join('')}<a class="btn pri" id="m3a" href="#">自分で回してみる ↗</a></div>
  <figure class="fig m3"><div id="m3"></div><figcaption id="m3c"></figcaption></figure>
- <div class="lg">${Object.values(DATA.rocks).map(r=>`<span><i style="background:${r.c}"></i>${r.n}</span>`).join('')}<span><i style="background:var(--r-dyke)"></i>あとから入り込んだ岩</span></div>
- <p class="small">画像は、産総研地質調査総合センター「20万分の1日本シームレス地質図V2」の3D表示（MyMap3D）から作成。「自分で回してみる」を押すと、同じ3D地図が産総研のサイトで開きます。表示まで数秒かかります。</p>`;
+ ${lgs(['taki','tuff','dyke','yake','sed','fan','ter','gran','sea','mix','cht','kasa','kasl'])}
+ <p class="small">画像は、産総研地質調査総合センター「20万分の1日本シームレス地質図V2」の3D表示（MyMap3D）から作成。「自分で回してみる」を押すと、同じ3D地図が産総研のサイトで開きます。表示まで数秒かかります。ここにない色は、<a href="#walk">歩くページの凡例</a>で確かめられます。</p>`;
 P.modelInit=r=>{const go=i=>{const v=V[i];$$('[data-v]',r).forEach((b,k)=>b.classList.toggle('on',k==i));$('#m3a',r).href=LINK.m3('',v[3]);
   $('#m3',r).innerHTML=LIVE?`<iframe src="${LINK.m3('',v[3])}" title="3Dの地質図" loading="lazy"></iframe>`:`<img src="img/v_${v[0]}.jpg" alt="${v[1]}見た3D地質図">`;$('#m3c',r).textContent=v[2]};
  r.onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(+b.dataset.v)};go(0)};

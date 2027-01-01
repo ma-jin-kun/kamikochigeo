@@ -228,4 +228,16 @@ dialog::backdrop{background:rgba(20,22,26,.55)}
 .cs{flex-direction:row;align-items:flex-start;margin-bottom:12px;padding:14px 0 0 16px}
 .cs>i{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;font:700 18px/36px var(--serif);text-align:center}
 .cs .in{padding-top:0}
+/* 地質の凡例（歩く） */
+.lgd{margin-top:14px;padding:12px 16px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.lgd h2{margin:0;font-size:18px}
+.lgd h2 span{margin-left:10px;font:400 13px/1.5 var(--sans);color:var(--ink2)}
+.lgd h3{margin:10px 0 4px;font:700 13px/1.6 var(--sans);color:var(--ink2)}
+.lgd ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px 14px}
+.lgd li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.lgd li i{flex:none;width:22px;height:22px;margin-top:2px;border-radius:4px;border:1px solid rgba(0,0,0,.3)}
+.lgd li b{display:block;font-size:14px}
+.lgd li span{display:block;font-size:12.5px;color:var(--ink2)}
+.lgd p{margin:10px 0 0}
+.wk.all .mp{position:static}
 @media (min-width:861px){.wk .mapbox svg{max-height:calc(100vh - 190px)}}
