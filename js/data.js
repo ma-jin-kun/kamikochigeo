@@ -584,4 +584,4 @@ DATA.refs = [
 ];
 
 /* コースの地図に出る岩（広い順） */
-Object.entries({a:'tuff fan sed taki gran yake dyke',b:'tuff sed gran fan sea taki ter dyke',c:'tuff sea gran sed fan dyke cht',d:'tuff sed fan taki dyke gran sea ter',e:'tuff gran sea dyke fan sed cht sch',f:'kasa taki tuff kasl dyke gran ter fan pal sch ot bas',g:'taki tuff ter mix dyke cht bas',h:'yake gran tuff fan taki sed mix sea cht',i:'sea sed fan gran cht'}).forEach(([k,v])=>DATA.course[k].g=v.split(' '));
+Object.entries({a:'tuff fan sed taki gran yake dyke',b:'tuff sed gran fan sea taki ter dyke',c:'tuff sea gran sed fan dyke cht',d:'tuff sed fan taki dyke gran sea ter',e:'tuff gran sea taki dyke fan sed cht sch',f:'kasa taki tuff kasl dyke gran ter fan pal sch ot bas',g:'taki tuff ter mix dyke cht bas',h:'yake gran tuff fan taki sed mix sea cht',i:'sea sed fan gran cht'}).forEach(([k,v])=>DATA.course[k].g=v.split(' '));

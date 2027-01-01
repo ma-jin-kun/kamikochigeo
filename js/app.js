@@ -63,7 +63,7 @@ P.course=k=>{const c=DATA.course[k];
  <div class="wk"><div class="mp"><div class="mapbox" id="mb">${MAP.svg({vb:c.vb,route:k,pins:c.spots,labels:c.lb})}</div>
   <div class="maptools"><button class="btn" id="tl" aria-pressed="false">昔の湖を重ねる</button><button class="btn" id="tg" aria-pressed="false">岩の色を消す</button></div>
   ${lgs(c.g,LIVE)}
-  <p class="small" style="margin:6px 0 0">赤い線がコース、番号が見る場所、点線の丸はおおよその位置。${LIVE?'黒い線は断層。':''}この地図に出る岩だけを並べました。<a href="#walk">すべての凡例</a>。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
+  <p class="small" style="margin:6px 0 0">赤い線がコース、番号が見る場所、点線の丸はおおよその位置。${LIVE?'太い黒の線は断層、細い線は岩の境目。':''}この地図のおもな岩を並べました。<a href="#walk">すべての凡例</a>。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
  <div class="ls">${c.spots.map(spotCard).join('')}
   <p class="small">「地質図で見る」で開く5万分の1地質図は、1990年と1991年の発行です。岩の場所を知るのに便利ですが、滝谷の岩などの年代は古い説のままです。年代はこのサイトの解説を見てください。</p></div></div>`};
 P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,ov,pick0;
@@ -78,15 +78,15 @@ P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,o
  r.onkeydown=e=>{const p=e.target.closest&&e.target.closest('.pin');if(p&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(p.dataset.s,1)}};
  const tog=(b,f)=>b.onclick=()=>{const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);f(on)};
  const ll=a=>a.map(MAP.ll);{const t=$('.ct',r),o=$('.ct .on',r);t.scrollLeft=o.offsetLeft-t.offsetLeft-40}
- tog($('#tl',r),on=>{if(map){on?lk.addTo(map):lk.remove()}else $('.lake',mb).style.display=on?'':'none'});
+ tog($('#tl',r),on=>{if(map){on?lk.addTo(map).bringToBack():lk.remove()}else $('.lake',mb).style.display=on?'':'none'});
  tog($('#tg',r),on=>{if(map){ov.setOpacity(on?0:.5)}else $('.gm',mb).style.filter=on?'grayscale(1) brightness(1.25) contrast(.8)':''});
  if(LIVE)MAP.leaflet().then(()=>{if(!mb.isConnected)return;mb.innerHTML='<div class="lf"></div>';map=L.map(mb.firstChild,{scrollWheelZoom:false});map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:17,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'}).addTo(map);
-  ov=L.tileLayer('https://gbank.gsj.jp/seamless/v2/api/1.2/tiles/{z}/{y}/{x}.png',{maxZoom:17,maxNativeZoom:13,opacity:.5,attribution:'<a href="https://gbank.gsj.jp/seamless/">産総研 シームレス地質図V2</a>'}).addTo(map);
+  ov=L.tileLayer('https://gbank.gsj.jp/seamless/v2/api/1.2/tiles/{z}/{y}/{x}.png?layer=glf',{maxZoom:17,maxNativeZoom:13,opacity:.5,attribution:'<a href="https://gbank.gsj.jp/seamless/">産総研 シームレス地質図V2</a>'}).addTo(map);
   lk=L.polygon(ll(GEO.lake),{color:'#135f7d',weight:1.5,fillColor:'#3aa0c8',fillOpacity:.5});
   L.polyline(ll(GEO.routes[k]),{color:'#c4122f',weight:4}).addTo(map);if(k=='e')L.polyline(ll(GEO.routes.e2),{color:'#c4122f',weight:3.5,dashArray:'8 6'}).addTo(map);
   c.spots.forEach((id,i)=>{L.marker(DATA.spot[id].ll,{title:DATA.spot[id].n,icon:L.divIcon({className:'',iconSize:[32,32],html:`<svg width="32" height="32" class="pin" data-s="${id}"><circle cx="16" cy="16" r="14"/><text x="16" y="17" font-size="16">${i+1}</text></svg>`})}).addTo(map)});
-  map.fitBounds(ll(GEO.routes[k]),{padding:[14,14]});$('#tr',r).hidden=false;if($('#tl').classList.contains('on'))lk.addTo(map);if(sel)map.setView(DATA.spot[sel].ll,15)}).catch(()=>{});
+  map.fitBounds(ll(GEO.routes[k]),{padding:[14,14]});$('#tr',r).hidden=false;if($('#tl').classList.contains('on'))lk.addTo(map).bringToBack();if(sel)map.setView(DATA.spot[sel].ll,15)}).catch(()=>{});
  if(sel)setTimeout(()=>pick(sel,1),60)};
 
 P.find=t=>{t=DATA.tag[t]?t:'';const L=Object.entries(DATA.spot).filter(([k,s])=>!t||s.tag.includes(t)),no=k=>{const c=DATA.course[DATA.spot[k].c];return c.n+(c.spots.indexOf(k)+1)};
