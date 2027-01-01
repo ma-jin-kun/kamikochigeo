@@ -38,7 +38,7 @@ P.ch=id=>{const c=CH[id],pv=DATA.ch[c.n-2],nx=DATA.ch[c.n];
 P.chInit=r=>{$$('[data-sec]',r).forEach(e=>FIG.section(e,+e.dataset.sec));$$('[data-val]',r).forEach(e=>FIG.valley(e,+e.dataset.val));FIG.speedInit(r)};
 
 /* 凡例。実地図は地質図を半透明で重ねるので、色もそれに合わせる */
-const lgc=(k,live)=>{const l=DATA.leg[k];return live?`rgb(${l.r.map(v=>Math.round((v+255)/2))})`:l.c};
+const lgc=(k,live)=>{const l=DATA.leg[k];return live?`rgb(${l.r.map(v=>Math.round((v+255)/2*.92))})`:l.c};
 const lgs=(ks,live)=>`<div class="lg">${ks.map(k=>`<span><i style="background:${lgc(k,live)}"></i>${DATA.leg[k].n}</span>`).join('')}</div>`;
 const LC=['#0b7a4b','#1d3f9a','#b3122c'];
 P.walk=()=>`<div class="pg-h"><h1>歩く</h1><span class="sub">地質を見ながら歩く、${Object.keys(DATA.course).length}つのコース</span></div>
@@ -80,7 +80,7 @@ P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,o
  const ll=a=>a.map(MAP.ll);{const t=$('.ct',r),o=$('.ct .on',r);t.scrollLeft=o.offsetLeft-t.offsetLeft-40}
  tog($('#tl',r),on=>{if(map){on?lk.addTo(map):lk.remove()}else $('.lake',mb).style.display=on?'':'none'});
  tog($('#tg',r),on=>{if(map){ov.setOpacity(on?0:.5)}else $('.gm',mb).style.filter=on?'grayscale(1) brightness(1.25) contrast(.8)':''});
- if(LIVE)MAP.leaflet().then(()=>{if(!mb.isConnected)return;mb.innerHTML='<div class="lf"></div>';map=L.map(mb.firstChild,{scrollWheelZoom:false});
+ if(LIVE)MAP.leaflet().then(()=>{if(!mb.isConnected)return;mb.innerHTML='<div class="lf"></div>';map=L.map(mb.firstChild,{scrollWheelZoom:false});map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:17,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'}).addTo(map);
   ov=L.tileLayer('https://gbank.gsj.jp/seamless/v2/api/1.2/tiles/{z}/{y}/{x}.png',{maxZoom:17,maxNativeZoom:13,opacity:.5,attribution:'<a href="https://gbank.gsj.jp/seamless/">産総研 シームレス地質図V2</a>'}).addTo(map);
   lk=L.polygon(ll(GEO.lake),{color:'#135f7d',weight:1.5,fillColor:'#3aa0c8',fillOpacity:.5});
