@@ -48,23 +48,24 @@ P.walk=()=>`<div class="pg-h"><h1>歩く</h1><span class="sub">地質を見な�
   <p class="small">種類と年代の区分は${md('((geo))')}、年代の数字は${md('((h15))')}などによります。ごく狭い範囲にだけ出る岩（それぞれ地図の0.2%未満）は省きました。山の影を重ねているので、同じ岩でも場所によって濃さが変わります。地図は${md('((geo)) ((gsi))')}を加工して作成。</p></section></div>
  <div class="ls">${DATA.lv.map((n,i)=>`<h2 class="h2" style="margin-top:${i?22:0}px">${n}</h2>${Object.entries(DATA.course).filter(([k,c])=>c.lv==i).map(([k,c])=>`<a class="card cs" href="#walk-${k}"><i style="background:${LC[i]}">${c.n}</i><div class="in"><span class="wh">${c.s}　見る場所 ${c.spots.length}か所</span><b>${c.t}</b><p>${c.d}</p><p style="margin-top:6px">${c.spots.map(s=>`<span class="tagc">${DATA.spot[s].n}</span>`).join(' ')}</p></div></a>`).join('')}`).join('')}</div></div>`;
 
-const spotCard=(id,i)=>{const s=DATA.spot[id],[la,lo]=s.ll,n=s.n;
+const spotCard=(id,i,k)=>{const s=DATA.spot[id],[la,lo]=s.ll,n=s.n,sh=Object.entries(DATA.course).filter(([q,c])=>q!=k&&c.spots.includes(id)).map(([q,c])=>c.n);
  return `<article class="spot" id="sp-${id}" data-s="${id}"><button data-go="${id}"><i>${i+1}</i><span><b>${n}</b><span>${md(s.see)}</span></span></button><div class="bd">
  ${s.img?`<img src="img/${s.img}.jpg" alt="${esc(s.cap||DATA.ph[s.img][3])}" loading="lazy"><div class="small" style="margin-top:4px">${s.cap||DATA.ph[s.img][3]}${photoCredit(s.img)}</div>`:''}${s.fig?`<div style="margin-top:${s.img?12:0}px">${FIG[s.fig]()}</div>`:''}
  <dl><div><dt>立つ場所と見る方向</dt><dd>${md(s.st)}</dd></div><div><dt>見分けるコツ</dt><dd>${md(s.tip)}</dd></div><div><dt>なぜそうなったか</dt><dd>${md(s.why)}${s.deb?md(`{{${s.deb}}}`):''} ${s.src.split(',').map(x=>md(`((${x}))`)).join('')}</dd></div></dl>
  ${s.cau?`<div class="caut">${md(s.cau)}</div>`:''}
  <div class="lnk"><a class="btn" href="${LINK.geonavi(la,lo,n)}">地質図で見る ↗</a><button class="btn" data-menu aria-expanded="false">登山地図で見る ▾</button><a class="btn" href="#${s.ch}">物語：第${CH[s.ch].n}章</a>
  <div class="menu" hidden>${[['YAMAP',LINK.yamap],['ヤマタイム',LINK.yamatime],['ヤマレコ',LINK.yamareco],['地理院地図',LINK.gsi]].map(l=>`<a class="btn" href="${l[1](la,lo)}">${l[0]} ↗</a>`).join('')}</div></div>
- <p class="small" style="margin:10px 0 0">${s.h?`標高 約${s.h}m　`:''}${s.approx?'位置は、おおよそです。':`緯度${la.toFixed(4)} 経度${lo.toFixed(4)}`}</p></div></article>`};
+ <p class="small" style="margin:10px 0 0">${s.h?`標高 約${s.h}m　`:''}${s.approx?'位置は、おおよそです。':`緯度${la.toFixed(4)} 経度${lo.toFixed(4)}`}${sh.length?`　コース${sh.join('、')}と共通`:''}</p></div></article>`};
 P.course=k=>{const c=DATA.course[k];
  return `<nav class="tags ct" aria-label="コース">${Object.entries(DATA.course).map(([q,x])=>`<a class="btn ${q==k?'on':''}" href="#walk-${q}">${x.n}　${x.sh}</a>`).join('')}</nav>
- <div class="pg-h"><h1>${c.t}</h1><span class="when">${c.s}</span></div><p class="lead" style="margin-bottom:10px">${c.d}</p>
+ <div class="pg-h"><h1 class="ka">${c.t.replace(/〜/g,"〜<wbr>")}</h1><span class="when">${c.s}</span></div><p class="lead" style="margin-bottom:10px">${c.d}</p>
  <div class="pre"><b>歩く前に</b><a class="btn" href="${c.yamap}">${c.yl||'YAMAPのモデルコース'} ↗</a>${c.lv&&(!c.gifu||k=='h')?`<a class="btn" href="${LINK.compass}">登山届（長野県） ↗</a>`:''}${c.gifu?`<a class="btn" href="${LINK.gifu}">登山届（岐阜県） ↗</a>`:''}<a class="btn" href="${LINK.jma}">焼岳の警戒レベル（気象庁） ↗</a><span class="small">石は採らず、歩道から観察してください。通行止めの情報は変わるため、載せていません。</span></div>
- <div class="wk"><div class="mp"><div class="mapbox" id="mb">${MAP.svg({vb:c.vb,route:k,pins:c.spots,labels:c.lb})}</div>
+ ${c.con?`<div class="pre"><b>つながるコース</b><a class="btn" href="#walk-${c.con[0]}">${DATA.course[c.con[0]].n}　${DATA.course[c.con[0]].t}</a><span class="small">${c.con[1]}</span></div>`:''}
+ <div class="wk"><div class="mp"><div class="mapbox" id="mb">${MAP.svg({vb:c.vb,route:k,pins:c.spots,labels:c.lb,po:c.po})}</div>
   <div class="maptools"><button class="btn" id="tl" aria-pressed="false">昔の湖を重ねる</button><button class="btn" id="tg" aria-pressed="false">岩の色を消す</button></div>
   ${lgs(c.g,LIVE)}
   <p class="small" style="margin:6px 0 0">赤い線がコース、番号が見る場所、点線の丸はおおよその位置。${LIVE?'太い黒の線は断層、細い線は岩の境目。':''}この地図のおもな岩を並べました。<a href="#walk">すべての凡例</a>。${md('((geo)) ((gsi))')}を加工して作成。</p></div>
- <div class="ls">${c.spots.map(spotCard).join('')}
+ <div class="ls">${c.spots.map((id,i)=>spotCard(id,i,k)).join('')}
   <p class="small">「地質図で見る」で開く5万分の1地質図は、1990年と1991年の発行です。岩の場所を知るのに便利ですが、滝谷の岩などの年代は古い説のままです。年代はこのサイトの解説を見てください。</p></div></div>`};
 P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,ov,pick0;
  const pick=(id,sc)=>{$$('.spot',r).forEach(e=>e.classList.toggle('on',e.dataset.s==id));$$('.pin',r).forEach(e=>e.classList.toggle('on',e.dataset.s==id));
@@ -85,7 +86,7 @@ P.courseInit=(r,k,sel)=>{const c=DATA.course[k],mb=$('#mb',r);let map,mk={},lk,o
   ov=L.tileLayer('https://gbank.gsj.jp/seamless/v2/api/1.2/tiles/{z}/{y}/{x}.png?layer=glf',{maxZoom:17,maxNativeZoom:13,opacity:.5,attribution:'<a href="https://gbank.gsj.jp/seamless/">産総研 シームレス地質図V2</a>'}).addTo(map);
   lk=L.polygon(ll(GEO.lake),{color:'#135f7d',weight:1.5,fillColor:'#3aa0c8',fillOpacity:.5});
   L.polyline(ll(GEO.routes[k]),{color:'#c4122f',weight:4}).addTo(map);if(k=='e')L.polyline(ll(GEO.routes.e2),{color:'#c4122f',weight:3.5,dashArray:'8 6'}).addTo(map);
-  c.spots.forEach((id,i)=>{L.marker(DATA.spot[id].ll,{title:DATA.spot[id].n,icon:L.divIcon({className:'',iconSize:[32,32],html:`<svg width="32" height="32" class="pin" data-s="${id}"><circle cx="16" cy="16" r="14"/><text x="16" y="17" font-size="16">${i+1}</text></svg>`})}).addTo(map)});
+  c.spots.forEach((id,i)=>{const f=(c.po||{})[id]||[0,0];L.marker(DATA.spot[id].ll,{title:DATA.spot[id].n,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16-f[0],16-f[1]],html:`<svg width="32" height="32" class="pin" data-s="${id}" style="overflow:visible">${f[0]?`<path d="M16 16L${16-f[0]} ${16-f[1]}" stroke="#1f2226" stroke-width="2"/><rect x="${13-f[0]}" y="${13-f[1]}" width="6" height="6" rx="3" fill="#1f2226"/>`:''}<circle cx="16" cy="16" r="14"/><text x="16" y="17" font-size="16">${i+1}</text></svg>`})}).addTo(map)});
   map.fitBounds(ll(GEO.routes[k]),{padding:[14,14]});$('#tr',r).hidden=false;if($('#tl').classList.contains('on'))lk.addTo(map).bringToBack();if(sel)map.setView(DATA.spot[sel].ll,15)}).catch(()=>{});
  if(sel)setTimeout(()=>pick(sel,1),60)};
 
